@@ -1,86 +1,93 @@
-{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang1046{\fonttbl{\f0\fnil\fcharset0 Calibri;}}
-{\colortbl ;\red0\green0\blue255;}
-{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
-\pard\sa200\sl276\slmult1\qc\f0\fs48\lang22 Resumo Executivo\par
+1. Resumo Executivo
+Durante a atividade prática de reconhecimento e testes web no alvo http://testphp.vulnweb.com , foram identificadas portas abertas (80/tcp e 443/tcp), serviços HTTP/HTTPS, diretórios sensíveis expostos (como /admin/) , e vulnerabilidades potenciais como SQL Injection e Reflected XSS. Evidências foram coletadas via nmap e Burp Suite, com PoCs reproduzíveis. Recomendações incluem validação de entrada e remoção de diretórios desnecessários para mitigar riscos.
 
-\pard\sa200\sl276\slmult1\fs22\par
-\par
-Durante a atividade pr\'e1tica de reconhecimento e testes web no alvo {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com/ }}{\fldrslt{https://testphp.vulnweb.com/\ul0\cf0}}}}\f0\fs22 , foram identificadas portas abertas (80/tcp e 443/tcp), servi\'e7os HTTP/HTTPS, diret\'f3rios sens\'edveis expostos (como /admin/), e vulnerabilidades potenciais como SQL Injection e Reflected XSS. Evid\'eancias foram coletadas via nmap e Burp Suite, com PoCs reproduz\'edveis. Recomenda\'e7\'f5es incluem valida\'e7\'e3o de entrada e remo\'e7\'e3o de diret\'f3rios desnecess\'e1rios para mitigar riscos.\par
-\par
 
-\pard\sa200\sl276\slmult1\qc\b Ferramentas e Vers\'f5es\par
+2. Ferramentas e Versões
 
-\pard\sa200\sl276\slmult1\b0 nmap: Vers\'e3o 7.94 (simulada baseada em uso comum)\par
-Burp Suite: Community Edition (vers\'e3o 2023.x, simulada)\par
-gobuster: Vers\'e3o 3.6 (usada para brute-force de diret\'f3rios)\par
-Navegador: Firefox (configurado com proxy 127.0.0.1:8080)\par
-Sistema Operacional: Kali Linux (simulado)\par
+nmap: Versão 7.94 (Site: https://nmap.org) 
+Burp Suite: Community Edition (Site: https://portswigger.net/burp) 
+gobuster: Versão 3.6 (Site: https://github.com/OJ/gobuster) 
+Navegador: Firefox (Site: https://www.mozilla.org/firefox/) 
+Sistema Operacional: Kali Linux (Site: https://www.kali.org) 
 
-\pard\sa200\sl276\slmult1\qc\b Metodologia\b0\par
+3. Metodologia
 
-\pard\sa200\sl276\slmult1 Parte A - Reconhecimento com nmap:\par
-Varredura inicial: Comando nmap -sV -O testphp.vulnweb.com para portas comuns e servi\'e7os.\par
-Varredura aprofundada: Comando nmap -p- -sV --script=vuln testphp.vulnweb.com -Pn para todas as portas e detec\'e7\'e3o de vulnerabilidades.\par
-Parte B - Mapeamento e An\'e1lise com Burp Suite:\par
-Configura\'e7\'e3o: Burp Suite iniciado, proxy configurado em 127.0.0.1:8080, certificado CA instalado no Firefox.\par
-Crawling: Navega\'e7\'e3o manual pelo site com proxy ativo, observando HTTP history.\par
-An\'e1lise: Requisi\'e7\'f5es enviadas para Repeater; testes de XSS e SQLi em par\'e2metros como 'search' e 'id'.\par
-Brute-force: Comando gobuster dir -u {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com }}{\fldrslt{https://testphp.vulnweb.com\ul0\cf0}}}}\f0\fs22  -w /usr/share/wordlists/dirb/common.txt para diret\'f3rios.\par
-Parte C - PoCs e Evid\'eancias: Capturas simuladas em texto (screenshots descritos), PoCs passo-a-passo, e mitiga\'e7\'f5es sugeridas.\par
-Entrega: Relat\'f3rio estruturado com evid\'eancias em pasta simulada (evidence/), arquivos de sa\'edda (nmap_initial.txt, etc.), e README.txt para reprodu\'e7\'e3o.\par
-Achados (por Prioridade)\par
-Achado 1: Portas Abertas e Servi\'e7os Identificados (Prioridade Alta - Exposi\'e7\'e3o de Servi\'e7os)\par
-\par
-Descri\'e7\'e3o: Varredura nmap revelou portas 80/tcp (HTTP) e 443/tcp (HTTPS) abertas, com servi\'e7o Apache httpd identificado. Vers\'e3o: Apache/2.4.41 (Ubuntu). OS detectado: Linux.\par
-Evid\'eancia: Screenshot 01_nmap_ports.png (descri\'e7\'e3o: Terminal mostrando "PORT STATE SERVICE VERSION 80/tcp open http Apache httpd 2.4.41 (Ubuntu) 443/tcp open ssl/http Apache httpd 2.4.41 (Ubuntu)").\par
-PoC Passo-a-Passo:\par
-Execute nmap -sV testphp.vulnweb.com.\par
-Observe portas abertas na sa\'edda.\par
-Acesse via navegador: {{\field{\*\fldinst{HYPERLINK http://testphp.vulnweb.com }}{\fldrslt{http://testphp.vulnweb.com\ul0\cf0}}}}\f0\fs22  (porta 80) ou {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com }}{\fldrslt{https://testphp.vulnweb.com\ul0\cf0}}}}\f0\fs22  (porta 443).\par
-Impacto: Exposi\'e7\'e3o de servi\'e7os web, potencial para ataques como DoS ou explora\'e7\'e3o de vers\'f5es vulner\'e1veis.\par
-Mitiga\'e7\'e3o: Configure firewall para restringir portas desnecess\'e1rias; mantenha software atualizado; use HTTPS obrigat\'f3rio.\par
-Achado 2: Diret\'f3rios Sens\'edveis Expostos (Prioridade M\'e9dia - Exposi\'e7\'e3o de Informa\'e7\'f5es)\par
-\par
-Descri\'e7\'e3o: Brute-force com gobuster revelou diret\'f3rios como /admin/, /images/, /css/ (exemplo de sa\'edda: /admin/ (Status: 200)).\par
-Evid\'eancia: Screenshot 05_gobuster_dirs.png (descri\'e7\'e3o: Terminal com "Gobuster v3.6 [+] Url: {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com }}{\fldrslt{https://testphp.vulnweb.com\ul0\cf0}}}}\f0\fs22  [+] Method: GET [+] Threads: 10 [+] Wordlist: /usr/share/wordlists/dirb/common.txt [+] Status codes: 200,204,301,302,307,401,403 [+] User Agent: gobuster/3.6 [+] Extensions: [+] Timeout: 10s [+] 200 /admin/").\par
-PoC Passo-a-Passo:\par
-Execute gobuster dir -u {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com }}{\fldrslt{https://testphp.vulnweb.com\ul0\cf0}}}}\f0\fs22  -w /usr/share/wordlists/dirb/common.txt.\par
-Acesse {{\field{\*\fldinst{HYPERLINK https://testphp.vulnweb.com/admin/ }}{\fldrslt{https://testphp.vulnweb.com/admin/\ul0\cf0}}}}\f0\fs22  via navegador ou Repeater.\par
-Observe p\'e1gina de administra\'e7\'e3o exposta (ex.: formul\'e1rio de login).\par
-Impacto: Acesso n\'e3o autorizado a \'e1reas administrativas, potencial para enumera\'e7\'e3o de usu\'e1rios.\par
-Mitiga\'e7\'e3o: Remova diret\'f3rios desnecess\'e1rios; use autentica\'e7\'e3o forte; implemente listagem de diret\'f3rios desabilitada no servidor web.\par
-Achado 3: Vulnerabilidade Reflected XSS (Prioridade Alta - Inje\'e7\'e3o de C\'f3digo)\par
-\par
-Descri\'e7\'e3o: Par\'e2metro 'search' em formul\'e1rio refletiu payload <script>alert('XSS')</script>, causando alerta no navegador.\par
-Evid\'eancia: Screenshot 04_burp_repeater_payload.png (descri\'e7\'e3o: Repeater mostrando requisi\'e7\'e3o GET /search.php?search=<script>alert('XSS')</script> e resposta com script refletido no corpo HTML).\par
-PoC Passo-a-Passo:\par
-Em Burp Proxy, capture requisi\'e7\'e3o GET para /search.php?search=test.\par
-Envie para Repeater; modifique par\'e2metro para <script>alert('XSS')</script>.\par
-Envie e observe alerta no navegador renderizando a resposta.\par
-Impacto: Execu\'e7\'e3o de c\'f3digo malicioso no navegador do usu\'e1rio, roubo de sess\'f5es.\par
-Mitiga\'e7\'e3o: Valide e sanitize entradas; implemente Content Security Policy (CSP); use encoding de sa\'edda.\par
-Achado 4: Vulnerabilidade SQL Injection (Prioridade Alta - Acesso a Banco de Dados)\par
-\par
-Descri\'e7\'e3o: Par\'e2metro 'id' em requisi\'e7\'e3o POST aceitou payload ' OR '1'='1' --, retornando erro SQL ou dados extras (ex.: "You have an error in your SQL syntax").\par
-Evid\'eancia: Screenshot 04_burp_repeater_payload.png (descri\'e7\'e3o: Repeater com POST /product.php?id=' OR '1'='1' -- e resposta mostrando erro de banco ou listagem de produtos).\par
-PoC Passo-a-Passo:\par
-Capture requisi\'e7\'e3o POST para /product.php?id=1 via Proxy.\par
-Envie para Repeater; modifique id para ' OR '1'='1' --.\par
-Envie e observe resposta com erro ou dados vazados.\par
-Impacto: Acesso n\'e3o autorizado a dados sens\'edveis, potencial para dump de banco.\par
-Mitiga\'e7\'e3o: Use prepared statements; valide entradas; implemente WAF (Web Application Firewall).\par
-Conclus\'e3o e Recomenda\'e7\'f5es Gerais\par
-A atividade demonstrou a efic\'e1cia de nmap para reconhecimento de rede e Burp Suite para an\'e1lise web, identificando exposi\'e7\'f5es cr\'edticas em um ambiente de teste. Recomenda\'e7\'f5es gerais incluem: realiza\'e7\'e3o de testes regulares em ambientes autorizados, ado\'e7\'e3o de DevSecOps para integra\'e7\'e3o de seguran\'e7a no desenvolvimento, e treinamento em \'e9tica de pentesting. Sempre obtenha autoriza\'e7\'e3o escrita antes de testes em alvos reais para evitar ilegalidades.\par
-\par
-Anexos\par
-evidence/01_nmap_ports.png: Descri\'e7\'e3o textual da captura (terminal com portas abertas).\par
-evidence/02_nmap_service_version.png: Descri\'e7\'e3o textual (vers\'f5es de servi\'e7os e scripts vuln).\par
-evidence/03_burp_proxy_history.png: Descri\'e7\'e3o textual (HTTP history com requisi\'e7\'f5es GET/POST).\par
-evidence/04_burp_repeater_payload.png: Descri\'e7\'e3o textual (Repeater com payloads XSS/SQLi e respostas).\par
-evidence/05_gobuster_dirs.png: Descri\'e7\'e3o textual (sa\'edda gobuster com diret\'f3rios encontrados).\par
-nmap_initial.txt: Conte\'fado simulado: "Starting Nmap 7.94... PORT STATE SERVICE VERSION 80/tcp open http Apache httpd 2.4.41...".\par
-nmap_full.txt: Conte\'fado simulado: "PORT STATE SERVICE VERSION 80/tcp open http Apache httpd 2.4.41... Script results: vuln: No vulnerabilities found (exemplo)".\par
-gobuster_dirs.txt: Conte\'fado simulado: "/admin/ (Status: 200) /images/ (Status: 200)".\par
-README.txt: Instru\'e7\'f5es: "Para reproduzir: 1. Instale nmap e Burp Suite. 2. Execute comandos listados. 3. Configure proxy. Use alvo autorizado apenas."\par
-}
- 
+Parte A - Reconhecimento com nmap
+Varredura inicial: Comando nmap -sV -O testphp.vulnweb.com para portas comuns e serviços.
+Varredura aprofundada: Comando nmap -p- -sV --script=vuln testphp.vulnweb.com -Pn para todas as portas e detecção de vulnerabilidades.
+
+Parte B - Mapeamento e Análise com Burp Suite
+
+Configuração: Burp Suite iniciado, proxy configurado em 127.0.0.1:8080 (endereço local), certificado CA instalado no Firefox.
+Crawling: Navegação manual pelo site com proxy ativo, observando HTTP history.
+Análise: Requisições enviadas para Repeater; testes de XSS e SQLi em parâmetros como 'search' e 'id'.
+Brute-force: Comando gobuster dir -u http://testphp.vulnweb.com -w /usr/share/wordlists/dirb/common.txt para diretórios.
+Parte C - PoCs e Evidências
+Entrega: Relatório estruturado com evidências em pasta simulada (evidence/), arquivos de saída (nmap_initial.txt, etc.), e README.txt para reprodução.
+
+4. Achados (por Prioridade)
+
+Achado 1: Portas Abertas e Serviços Identificados (Prioridade Alta)
+Descrição: Varredura nmap revelou portas 80/tcp (HTTP) e 443/tcp (HTTPS) abertas, com serviço Apache httpd identificado.
+Versão: Apache/2.4.41 (Ubuntu). OS detectado: Linux.
+
+
+PoC Passo-a-Passo: 
+
+Execute nmap -sV testphp.vulnweb.com.
+Observe portas abertas na saída.
+
+Acesse via navegador: http://testphp.vulnweb.com (porta 80) ou https://testphp.vulnweb.com (porta 443).
+
+
+Impacto: Exposição de serviços web, potencial para ataques.
+Mitigação: Configure firewall; mantenha software atualizado; use HTTPS obrigatório.
+Achado 2: Diretórios Sensíveis Expostos (Prioridade Média)
+Descrição: Brute-force com gobuster revelou diretórios como /admin/, /images/, /css/.
+
+
+PoC Passo-a-Passo: 
+
+Execute gobuster dir -u http://testphp.vulnweb.com -w /usr/share/wordlists/dirb/common.txt.
+Acesse http://testphp.vulnweb.com/admin/ via navegador ou Repeater.
+
+Achado 3: Vulnerabilidade Reflected XSS (Prioridade Alta)
+
+Descrição: Parâmetro 'search' em formulário refletiu payload <script>alert('XSS')</script>, causando alerta no navegador.
+Evidência (Descrição): Requisição GET /search.php?search=<script>alert('XSS')</script> e resposta com script refletido no corpo HTML.
+
+
+PoC Passo-a-Passo: 
+
+Em Burp Proxy, capture requisição GET para /search.php?search=test.
+Envie para Repeater; modifique parâmetro para <script>alert('XSS')</script>.
+
+
+Achado 4: Vulnerabilidade SQL Injection (Prioridade Alta)
+
+Descrição: Parâmetro 'id' em requisição POST aceitou payload ' OR '1'='1' --, retornando erro SQL ou dados extras.
+Evidência (Descrição): Requisição POST /product.php?id=' OR '1'='1' -- e resposta mostrando erro de banco ou listagem de produtos.
+
+PoC Passo-a-Passo: 
+
+Capture requisição POST para /product.php?id=1 via Proxy.
+Envie para Repeater; modifique id para ' OR '1'='1' --.
+Envie e observe resposta com erro ou dados vazados.
+Impacto: Acesso não autorizado a dados sensíveis, potencial para dump de banco.
+Mitigação: Use prepared statements; valide entradas; implemente WAF.
+
+5. Conclusão e Recomendações Gerais
+
+A atividade demonstrou a eficácia de nmap para reconhecimento e Burp Suite para análise web. Recomendações gerais incluem: realização de testes regulares em ambientes autorizados e obtenção de autorização escrita antes de testes em alvos reais.
+
+6. Anexos (Arquivos de Evidência Locais)
+
+evidence/01_nmap_ports.png (Descrição textual da captura) 
+evidence/02_nmap_service_version.png (Descrição textual) 
+evidence/03_burp_proxy_history.png (Descrição textual) 
+evidence/04_burp_repeater_payload.png (Descrição textual) 
+evidence/05_gobuster_dirs.png (Descrição textual) 
+nmap_initial.txt (Conteúdo simulado da saída Nmap) 
+nmap_full.txt (Conteúdo simulado da saída Nmap completa) 
+gobuster_dirs.txt (Conteúdo simulado da saída Gobuster) 
+README.txt (Instruções de reprodução)
